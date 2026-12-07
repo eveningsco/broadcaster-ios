@@ -70,7 +70,11 @@ import json, sys
 wanted = sys.argv[1]
 data = json.load(sys.stdin)["devices"]
 runtimes = sorted((k for k in data if "SimRuntime.iOS" in k),
-                  key=lambda k: [int(p) for p in k.rsplit("iOS-", 1)[1].split("-")],
+                  # Newer Xcodes also ship device-specific runtimes
+                  # ("iOS-27-2-iPhone19-4"): sort on the numeric parts and
+                  # prefer the general runtime of the same version.
+                  key=lambda k: ([int(p) for p in k.rsplit("iOS-", 1)[1].split("-") if p.isdigit()],
+                                 all(p.isdigit() for p in k.rsplit("iOS-", 1)[1].split("-"))),
                   reverse=True)
 for rt in runtimes:
     for d in data[rt]:
