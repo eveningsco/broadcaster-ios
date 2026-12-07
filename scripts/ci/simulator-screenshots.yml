@@ -45,7 +45,12 @@ concurrency:
 
 jobs:
   screenshots:
-    runs-on: macos-15
+    # GitHub's macos-15 image by default. To build on the self-hosted Mac mini
+    # instead, set the repository variable MAC_RUNNER to a JSON list of its
+    # labels: gh variable set MAC_RUNNER --body '["self-hosted","macOS","elio"]'
+    # (delete the variable to go back). Only people with write access can
+    # start this workflow, so outside pull requests never reach that machine.
+    runs-on: ${{ fromJSON(vars.MAC_RUNNER || '"macos-15"') }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
